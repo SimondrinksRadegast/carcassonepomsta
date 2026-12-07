@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>Pomezí · hra pro dva</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="./" aria-label="Pomezí, úvod hry">
+        <span class="mark" aria-hidden="true">✦</span>
+        <span>Pomezí</span>
+      </a>
+      <button id="restart" class="outline" type="button">Nová partie</button>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <p class="eyebrow">Lokální hra pro dva</p>
+      <h1>Mapa údolí</h1>
+      <p>Rozšiřuj krajinu a sbírej body za navazující okraje.</p>
+    </section>
+    <div class="layout">
+      <section class="map" aria-label="Herní deska">
+        <div class="map-head">
+          <strong>Herní deska</strong>
+          <span id="remaining"></span>
+        </div>
+        <div id="board" class="board"></div>
+        <ul class="legend" aria-label="Bodování za navazující okraj">
+          <li><i class="swatch river"></i>Řeka · 2 b.</li>
+          <li><i class="swatch path"></i>Stezka · 2 b.</li>
+          <li><i class="swatch meadow"></i>Louka · 1 b.</li>
+        </ul>
+      </section>
+      <aside class="play" aria-label="Stav partie">
+        <h2>Hráči</h2>
+        <div class="players">
+          <div class="player" id="player-0"><span>Hráč 1</span><strong id="score-0">0</strong><small>bodů</small></div>
+          <div class="player" id="player-1"><span>Hráč 2</span><strong id="score-1">0</strong><small>bodů</small></div>
+        </div>
+        <section class="drawer" aria-labelledby="turn">
+          <h2 id="turn"></h2>
+          <div id="tile-details">
+            <canvas id="tile" width="216" height="216" role="img"></canvas>
+            <p id="tile-name"></p>
+            <button type="button" class="primary" id="rotate"><span aria-hidden="true">↻</span> Otočit dílek <kbd>R</kbd></button>
+          </div>
+          <p id="message" aria-live="polite"></p>
+          <button type="button" class="primary" id="skip" hidden>Odložit dílek</button>
+        </section>
+      </aside>
+    </div>
+    <details class="rules">
+      <summary>Pravidla hry</summary>
+      <ol>
+        <li>Přilož dílek bokem k mapě. Se všemi sousedy musí souhlasit druh krajiny na společné hraně.</li>
+        <li>Za každou přiloženou hranu dostaneš body podle legendy. Potom se hráči vystřídají.</li>
+        <li>Pokud dílek nesedí nikam ani po otočení, můžeš ho odložit a předat tah.</li>
+        <li>Po dobrání dílků vyhrává hráč s vyšším skóre. Shodné skóre znamená remízu.</li>
+      </ol>
+    </details>
+  </main>
+  <dialog id="restart-dialog">
+    <form method="dialog">
+      <h2>Začít novou partii?</h2>
+      <p>Rozehraná partie se ukončí.</p>
+      <div class="dialog-actions">
+        <button class="outline" value="cancel" autofocus>Pokračovat ve hře</button>
+        <button class="primary" value="restart">Začít znovu</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
