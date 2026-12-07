@@ -1,6 +1,6 @@
 # Pomezí
 
-První webový prototyp hry s krajinou pro dva hráče u jednoho zařízení.
+Webová hra s krajinou pro dva až čtyři hráče u jednoho zařízení.
 
 ## Spuštění
 
@@ -12,5 +12,11 @@ Pro místní spuštění použij z kořene repozitáře `python3 -m http.server 
 
 - Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Otočit můžeš tlačítkem nebo klávesou R.
 - Za napojení řeky nebo stezky získáš dva body. Za napojení louky získáš jeden bod.
-- Po položení se hráči střídají. Dílky, které nikam nepasují ani po otočení, jde odložit.
-- Po dobrání dílků rozhoduje vyšší skóre. Při shodě nastává remíza.
+- Po položení můžeš na právě položeném dílku označit jednu otevřenou řeku nebo stezku. Každý hráč má tři značky a v jedné síti smí založit jednu vlastní expedici. Na stejné síti mohou být značky více hráčů.
+- Všechny hrany stejného typu na jednom dílku patří do stejné sítě. Trasa vedoucí k prázdnému poli nebo ven z desky má otevřený konec. Po uzavření všech konců získá každý označený hráč dva body a jeden navíc za každé dva dílky v síti. Značky z uzavřené sítě se vrátí do zásoby.
+- Po dobrání balíčku přidají otevřené sítě svým označeným hráčům bod za každé tři dílky. Každý hráč získá bonus za danou síť jednou, i když se po spojení sítí ocitne v téže síti víc jeho značek.
+- Dílky, které nikam nepasují ani po otočení, jde odložit. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.
+
+## Testy
+
+Herní pravidla ověří příkaz `node --test`.

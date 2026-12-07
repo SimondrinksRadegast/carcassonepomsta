@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f2e9">
-  <title>Pomezí · hra pro dva</title>
+  <title>Pomezí · Expedice</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="frame bar">
-      <a class="brand" href="./" aria-label="Pomezí, úvod hry">
+      <div class="brand">
         <span class="mark" aria-hidden="true">✦</span>
         <span>Pomezí</span>
-      </a>
+      </div>
       <button id="restart" class="outline" type="button">Nová partie</button>
     </div>
   </header>
   <main class="frame">
     <section class="intro">
-      <p class="eyebrow">Lokální hra pro dva</p>
-      <h1>Mapa údolí</h1>
-      <p>Rozšiřuj krajinu a sbírej body za navazující okraje.</p>
+      <p class="eyebrow">Lokální hra pro 2–4 hráče</p>
+      <h1>Expedice údolím</h1>
+      <p>Propojuj krajinu a označuj řeky a stezky, na kterých chceš získat bonus.</p>
     </section>
     <div class="layout">
       <section class="map" aria-label="Herní deska">
@@ -35,14 +35,12 @@
           <li><i class="swatch river"></i>Řeka · 2 b.</li>
           <li><i class="swatch path"></i>Stezka · 2 b.</li>
           <li><i class="swatch meadow"></i>Louka · 1 b.</li>
+          <li><i class="marker legend-marker" aria-hidden="true">⚑</i>Značka expedice</li>
         </ul>
       </section>
       <aside class="play" aria-label="Stav partie">
         <h2>Hráči</h2>
-        <div class="players">
-          <div class="player" id="player-0"><span>Hráč 1</span><strong id="score-0">0</strong><small>bodů</small></div>
-          <div class="player" id="player-1"><span>Hráč 2</span><strong id="score-1">0</strong><small>bodů</small></div>
-        </div>
+        <div class="players" id="players"></div>
         <section class="drawer" aria-labelledby="turn">
           <h2 id="turn"></h2>
           <div id="tile-details">
@@ -50,18 +48,31 @@
             <p id="tile-name"></p>
             <button type="button" class="primary" id="rotate"><span aria-hidden="true">↻</span> Otočit dílek <kbd>R</kbd></button>
           </div>
+          <div id="expedition" hidden>
+            <p id="expedition-note"></p>
+            <div class="expedition-actions">
+              <button type="button" class="outline" id="beacon-r" hidden></button>
+              <button type="button" class="outline" id="beacon-c" hidden></button>
+              <button type="button" class="primary" id="finish">Dokončit bez značky</button>
+            </div>
+          </div>
           <p id="message" aria-live="polite"></p>
           <button type="button" class="primary" id="skip" hidden>Odložit dílek</button>
         </section>
+        <details class="history" id="history" hidden>
+          <summary>Poslední tahy</summary>
+          <ul id="history-list"></ul>
+        </details>
       </aside>
     </div>
     <details class="rules">
       <summary>Pravidla hry</summary>
       <ol>
         <li>Přilož dílek bokem k mapě. Se všemi sousedy musí souhlasit druh krajiny na společné hraně.</li>
-        <li>Za každou přiloženou hranu dostaneš body podle legendy. Potom se hráči vystřídají.</li>
+        <li>Za každou přiloženou hranu dostaneš body podle legendy. Na právě položeném dílku můžeš označit jednu otevřenou řeku nebo stezku. Máš tři značky a v jedné síti smíš založit jen jednu vlastní expedici. Cizí značka ti v tom nebrání.</li>
+        <li>Stejné druhy tras se na jednom dílku spojují. Po připojení všech konců uzavřené sítě dostane každý její označený hráč dva body a jeden navíc za každé dva dílky. Značky se vrátí do zásoby.</li>
         <li>Pokud dílek nesedí nikam ani po otočení, můžeš ho odložit a předat tah.</li>
-        <li>Po dobrání dílků vyhrává hráč s vyšším skóre. Shodné skóre znamená remízu.</li>
+        <li>Po dobrání dílků přidá každá otevřená síť svým označeným hráčům bod za každé tři dílky. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.</li>
       </ol>
     </details>
   </main>
@@ -69,6 +80,13 @@
     <form method="dialog">
       <h2>Začít novou partii?</h2>
       <p>Rozehraná partie se ukončí.</p>
+      <label class="setup">Počet hráčů
+        <select id="player-count">
+          <option value="2">2 hráči</option>
+          <option value="3">3 hráči</option>
+          <option value="4">4 hráči</option>
+        </select>
+      </label>
       <div class="dialog-actions">
         <button class="outline" value="cancel" autofocus>Pokračovat ve hře</button>
         <button class="primary" value="restart">Začít znovu</button>
