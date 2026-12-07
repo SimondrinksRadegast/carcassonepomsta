@@ -56,6 +56,7 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
 #tile-name { margin: 5px 0 8px; font-weight: 650; }
 kbd { margin-left: .25em; font: inherit; font-size: .77rem; opacity: .8; }
 #message { margin: 9px 0 0; min-height: 2.8em; color: var(--muted); font-size: .88rem; }
+#message:empty { display: none; }
 #message[data-error="true"] { color: #96361e; }
 #skip { margin-top: 6px; }
 .rules { margin: 14px 0 25px; padding-block: 10px; }
@@ -64,10 +65,31 @@ summary { cursor: pointer; font-weight: 650; }
 dialog { padding: 20px; max-width: min(90vw, 420px); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
 dialog::backdrop { background: #26392e70; }
 .dialog-actions { flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+.player { border-top: 3px solid var(--player-color); }
+.player[data-active="true"] { border-top-color: var(--player-color); }
+[data-player="0"] { --player-color: #216451; }
+[data-player="1"] { --player-color: #a04a30; }
+[data-player="2"] { --player-color: #554884; }
+[data-player="3"] { --player-color: #275d85; }
+.marker {
+  color: #fff; background: var(--player-color, var(--green)); font-style: normal;
+  border-radius: 50%; display: grid; place-items: center;
+  width: 23px; height: 23px; border: 1px solid #fff; font-size: .82rem;
+}
+.cell .marker { position: absolute; bottom: 3px; right: 3px; }
+.legend-marker { width: 16px; height: 16px; font-size: .66rem; }
+.expedition-actions { display: grid; gap: 7px; }
+#expedition-note { margin: 0 0 9px; font-size: .9rem; }
+.history { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 9px; }
+.history ul { margin: 6px 0 0; padding-left: 1.15em; color: var(--muted); font-size: .82rem; }
+.history li + li { margin-top: 5px; }
+.setup { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.setup select { font: inherit; color: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fcfaf4; }
 @media (max-width: 700px) {
   .frame { padding-inline: 13px; }
   .layout { grid-template-columns: 1fr; }
   .intro { padding-block: 18px 14px; }
   .map, .play { padding: 10px; }
   .drawer canvas { width: 90px; }
+  .cell .marker { width: 17px; height: 17px; right: 1px; bottom: 1px; font-size: .62rem; }
 }
