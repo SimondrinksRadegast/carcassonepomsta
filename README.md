@@ -4,7 +4,9 @@ První webový prototyp hry s krajinou pro dva hráče u jednoho zařízení.
 
 ## Spuštění
 
-Z kořene repozitáře spusť `python3 -m http.server 4173 --directory web` a otevři `http://localhost:4173`. Instalace dalších balíčků není potřeba.
+[Hrát Pomezí v prohlížeči](https://simondrinksradegast.github.io/carcassonepomsta/)
+
+Pro místní spuštění použij z kořene repozitáře `python3 -m http.server 4173 --directory web` a otevři `http://localhost:4173`. Instalace dalších balíčků není potřeba.
 
 ## Pravidla prototypu
 
