@@ -34,6 +34,12 @@ export function edgesOf({ tile, rotation }) {
   return tile.edges.map((_, side) => tile.edges[(side - rotation + 4) % 4]);
 }
 
+export function rotateCurrent(game, direction) {
+  if (!game.deck.length || game.pending) return false;
+  game.rotation = (game.rotation + direction + 4) % 4;
+  return true;
+}
+
 function neighborAt(index, side) {
   const [dx, dy] = directions[side];
   const x = index % SIZE + dx;

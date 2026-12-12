@@ -1,12 +1,42 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, expeditionChoices, finishTurn, hasMove, place, reserve, skip, SIZE } from "../web/rules.mjs";
+import {
+  createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place,
+  reserve, rotateCurrent, skip, SIZE
+} from "../web/rules.mjs";
 
 const tile = edges => ({ name: edges, edges: [...edges] });
 const cell = (x, y) => y * SIZE + x;
 const west = cell(2, 3);
 const middle = cell(3, 3);
 const east = cell(4, 3);
+
+test("turns the same tile in all four orientations without changing the deck", () => {
+  const game = createGame(() => 0.1);
+  const tile = game.deck[0];
+  for (const expected of ["mmrr", "rmmr", "rrmm", "mrrm"]) {
+    assert.equal(rotateCurrent(game, 1), true);
+    assert.equal(edgesOf({ tile, rotation: game.rotation }).join(""), expected);
+    assert.equal(game.deck[0], tile);
+  }
+  assert.equal(rotateCurrent(game, -1), true);
+  assert.equal(game.rotation, 3);
+  assert.equal(tile.edges.join(""), "mrrm");
+});
+
+test("checks both touching edges and preserves the orientation on the board", () => {
+  const game = createGame(() => 0.1);
+  const target = cell(2, 4);
+  assert.match(inspect(game, target).error, /Okraje nesedí/);
+  rotateCurrent(game, 1);
+  assert.deepEqual(inspect(game, target), { score: 2 });
+  assert.deepEqual(place(game, target), { score: 2 });
+  assert.equal(rotateCurrent(game, -1), false);
+  assert.equal(game.board[target].rotation, 1);
+  finishTurn(game);
+  assert.equal(game.rotation, 0);
+  assert.equal(game.board[target].rotation, 1);
+});
 
 function line(next, players = 2) {
   const game = createGame(() => 0.1, players);

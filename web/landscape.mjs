@@ -1,7 +1,11 @@
-import { edgesOf } from "./rules.mjs";
-
 const exits = [[50, 0], [100, 50], [50, 100], [0, 50]];
 const shades = ["#a6bd79", "#9eb473", "#adbf7d", "#a9bc78"];
+const rotations = [
+  [1, 0, 0, 1, 0, 0],
+  [0, 1, -1, 0, 100, 0],
+  [-1, 0, 0, -1, 100, 100],
+  [0, -1, 1, 0, 0, 100]
+];
 
 function route(ctx, sides, center, width, color) {
   ctx.beginPath();
@@ -18,7 +22,8 @@ function route(ctx, sides, center, width, color) {
 export function paint(canvas, entry) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(canvas.width / 100, 0, 0, canvas.height / 100, 0, 0);
-  const edges = edgesOf(entry);
+  ctx.transform(...rotations[entry.rotation]);
+  const { edges } = entry.tile;
   let seed = entry.tile.name.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
   function random() {
     seed = (seed * 1664525 + 1013904223) >>> 0;

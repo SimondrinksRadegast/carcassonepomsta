@@ -1,5 +1,5 @@
 import {
-  SIZE, createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place, reserve, skip
+  SIZE, createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place, reserve, rotateCurrent, skip
 } from "./rules.mjs";
 import { paint } from "./landscape.mjs";
 
@@ -135,6 +135,11 @@ function render(note = "") {
     paint(preview, entry);
     preview.setAttribute("aria-label", describe(entry));
     element("tile-name").textContent = current.name;
+    edgesOf(entry).forEach((edge, side) => {
+      const label = element("edge-" + "nesw"[side]);
+      label.textContent = terrain[edge];
+      label.dataset.terrain = edge;
+    });
   }
 
   if (pending) {
@@ -166,10 +171,9 @@ function render(note = "") {
   status([note, guidance].filter(Boolean).join(" "));
 }
 
-function rotate() {
-  if (!game.deck.length || game.pending) return;
-  game.rotation = (game.rotation + 1) % 4;
-  render("Dílek otočen o 90° doprava.");
+function rotate(direction) {
+  if (!rotateCurrent(game, direction)) return;
+  render("Dílek otočen o 90° " + (direction === 1 ? "doprava." : "doleva."));
 }
 
 function next(type = null) {
@@ -182,14 +186,15 @@ function next(type = null) {
   (game.deck.length ? element("rotate") : element("restart")).focus();
 }
 
-element("rotate").addEventListener("click", rotate);
+element("rotate").addEventListener("click", () => rotate(1));
+element("rotate-left").addEventListener("click", () => rotate(-1));
 element("finish").addEventListener("click", () => next());
 element("beacon-r").addEventListener("click", () => next("r"));
 element("beacon-c").addEventListener("click", () => next("c"));
 
 document.addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "r" && !event.repeat && !dialog.open
-      && !event.ctrlKey && !event.metaKey && !event.altKey) rotate();
+      && !event.ctrlKey && !event.metaKey && !event.altKey) rotate(event.shiftKey ? -1 : 1);
 });
 element("skip").addEventListener("click", () => {
   if (skip(game)) {

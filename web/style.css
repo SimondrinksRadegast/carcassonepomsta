@@ -54,7 +54,23 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
 .drawer { margin-top: 15px; padding: 14px 10px 10px; background: #edf0e3; border-radius: 10px; text-align: center; }
 .drawer canvas { display: block; width: min(100%, 130px); height: auto; margin: auto; border-radius: 8px; box-shadow: 0 2px 6px #26392e39; }
 #tile-name { margin: 5px 0 8px; font-weight: 650; }
-kbd { margin-left: .25em; font: inherit; font-size: .77rem; opacity: .8; }
+.tile-compass {
+  display: grid;
+  grid-template-areas: ". north ." "west tile east" ". south .";
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 130px) minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+.tile-compass canvas { grid-area: tile; }
+.tile-compass span { font-size: .73rem; font-weight: 650; color: var(--muted); line-height: 1.15; }
+.tile-compass [data-terrain="r"] { color: #236572; }
+.tile-compass [data-terrain="c"] { color: #785020; }
+#edge-n { grid-area: north; }
+#edge-e { grid-area: east; }
+#edge-s { grid-area: south; }
+#edge-w { grid-area: west; }
+.rotation-controls { display: flex; justify-content: center; gap: 8px; }
+.rotation-controls button { min-width: 46px; min-height: 44px; padding: 2px 8px; font-size: 1.35rem; }
 #message { margin: 9px 0 0; min-height: 2.8em; color: var(--muted); font-size: .88rem; }
 #message:empty { display: none; }
 #message[data-error="true"] { color: #96361e; }
@@ -90,6 +106,6 @@ dialog::backdrop { background: #26392e70; }
   .layout { grid-template-columns: 1fr; }
   .intro { padding-block: 18px 14px; }
   .map, .play { padding: 10px; }
-  .drawer canvas { width: 90px; }
+  .tile-compass { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr); max-width: 220px; margin-inline: auto; }
   .cell .marker { width: 17px; height: 17px; right: 1px; bottom: 1px; font-size: .62rem; }
 }

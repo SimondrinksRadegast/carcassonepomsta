@@ -10,7 +10,7 @@ Pro místní spuštění použij z kořene repozitáře `python3 -m http.server 
 
 ## Pravidla prototypu
 
-- Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Otočit můžeš tlačítkem nebo klávesou R.
+- Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Kresba i okraje se otáčejí společně o 90° tlačítky nebo klávesou R doprava a Shift + R doleva.
 - Za napojení řeky nebo stezky získáš dva body. Za napojení louky získáš jeden bod.
 - Po položení můžeš na právě položeném dílku označit jednu otevřenou řeku nebo stezku. Každý hráč má tři značky a v jedné síti smí založit jednu vlastní expedici. Na stejné síti mohou být značky více hráčů.
 - Všechny hrany stejného typu na jednom dílku patří do stejné sítě. Trasa vedoucí k prázdnému poli nebo ven z desky má otevřený konec. Po uzavření všech konců získá každý označený hráč dva body a jeden navíc za každé dva dílky v síti. Značky z uzavřené sítě se vrátí do zásoby.
