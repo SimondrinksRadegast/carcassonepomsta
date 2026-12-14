@@ -1,6 +1,7 @@
-export const SIZE = 7;
+import { cell, frontier, neighborAt, validCell } from "./board.mjs";
+
+export const LENGTHS = [24, 72, 144, 288];
 export const BEACONS = 3;
-const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const tiles = [
   ["Meandr", "mrrm"], ["Stezka podél řeky", "cmrm"],
   ["Horská stezka", "ccmm"], ["Podhůří", "mcmm"],
@@ -12,20 +13,23 @@ const tiles = [
   ["Říční ramena", "rrrm"], ["Brodiště", "rccr"]
 ].map(([name, edges]) => ({ name, edges: [...edges] }));
 
-export function createGame(random = Math.random, players = 2) {
-  const board = Array(SIZE * SIZE).fill(null);
-  board[3 * SIZE + 3] = { tile: { name: "U soutoku", edges: [..."mcrc"] }, rotation: 0 };
-  board[3 * SIZE + 2] = { tile: tiles[2], rotation: 0 };
-  board[3 * SIZE + 4] = { tile: tiles[2], rotation: 3 };
-  board[4 * SIZE + 3] = { tile: tiles[4], rotation: 0 };
-  const deck = [...tiles.slice(1), ...[2, 3, 5, 6, 8, 12, 13, 14].map(index => tiles[index])];
+export function createGame(random = Math.random, players = 2, length = 72) {
+  if (!LENGTHS.includes(length)) throw new RangeError("Neplatná délka partie.");
+  const board = Object.create(null);
+  board[cell(3, 3)] = { tile: { name: "U soutoku", edges: [..."mcrc"] }, rotation: 0 };
+  board[cell(2, 3)] = { tile: tiles[2], rotation: 0 };
+  board[cell(4, 3)] = { tile: tiles[2], rotation: 3 };
+  board[cell(3, 4)] = { tile: tiles[4], rotation: 0 };
+  const pack = [...tiles, ...[2, 3, 5, 6, 8, 12, 13, 14].map(index => tiles[index])];
+  const deck = Array.from({ length: length / pack.length }, () => pack).flat();
+  deck.shift(); // Keep one introductory bend aside until after shuffling.
   for (let index = deck.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
     [deck[index], deck[other]] = [deck[other], deck[index]];
   }
   deck.unshift(tiles[0]);
   return {
-    board, deck, rotation: 0, player: 0, scores: Array(players).fill(0),
+    board, deck, length, rotation: 0, player: 0, scores: Array(players).fill(0),
     last: null, pending: null, beacons: [], history: []
   };
 }
@@ -40,18 +44,11 @@ export function rotateCurrent(game, direction) {
   return true;
 }
 
-function neighborAt(index, side) {
-  const [dx, dy] = directions[side];
-  const x = index % SIZE + dx;
-  const y = Math.floor(index / SIZE) + dy;
-  return x < 0 || x >= SIZE || y < 0 || y >= SIZE ? null : y * SIZE + x;
-}
-
 export function inspect(game, index, rotation = game.rotation) {
   if (game.pending) return { error: "Nejdřív dokonči tah." };
   if (!game.deck.length) return { error: "Partie už skončila." };
-  if (!Number.isInteger(index) || index < 0 || index >= game.board.length) {
-    return { error: "Pole je mimo desku." };
+  if (!validCell(index)) {
+    return { error: "Neplatné souřadnice pole." };
   }
   if (game.board[index]) return { error: "Tady už dílek leží." };
   const edges = edgesOf({ tile: game.deck[0], rotation });
@@ -68,8 +65,11 @@ export function inspect(game, index, rotation = game.rotation) {
 }
 
 export function hasMove(game) {
-  return game.board.some((_, index) =>
-    [0, 1, 2, 3].some(rotation => !inspect(game, index, rotation).error));
+  if (game.pending || !game.deck.length) return false;
+  for (const key of frontier(game.board)) {
+    if ([0, 1, 2, 3].some(rotation => !inspect(game, key, rotation).error)) return true;
+  }
+  return false;
 }
 
 function networkAt(game, origin, type) {

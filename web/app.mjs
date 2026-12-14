@@ -1,10 +1,12 @@
 import {
-  SIZE, createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place, reserve, rotateCurrent, skip
+  createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place, reserve, rotateCurrent, skip
 } from "./rules.mjs";
 import { paint } from "./landscape.mjs";
 
+import { createMap } from "./map.mjs";
+
 const element = id => document.getElementById(id);
-const board = element("board");
+
 const message = element("message");
 const dialog = element("restart-dialog");
 const terrain = { r: "řeka", c: "stezka", m: "louka" };
@@ -22,59 +24,20 @@ function status(text, error = false) {
   message.dataset.error = error;
 }
 
-const cells = Array.from({ length: SIZE * SIZE }, (_, index) => {
-  const cell = document.createElement("button");
-  cell.type = "button";
-  cell.className = "cell";
-  cell.addEventListener("click", () => {
-    const result = place(game, index);
-    if (result.error) {
-      status(result.error, true);
-      return;
-    }
-    const choices = expeditionChoices(game);
-    render();
-    element(choices.length ? "beacon-" + choices[0].type : "finish").focus();
-  });
-  board.append(cell);
-  return { cell, index, entry: null, marker: null };
+const renderMap = createMap((entry, marker) => {
+  const badge = marker ? ". Značka hráče " + (marker.player + 1) + ", " + terrain[marker.type] : "";
+  return describe(entry) + badge;
+}, index => {
+  const result = place(game, index);
+  if (result.error) {
+    status(result.error, true);
+    return;
+  }
+  const choices = expeditionChoices(game);
+  render();
+  element(choices.length ? "beacon-" + choices[0].type : "finish").focus();
 });
 
-function renderMap(finished) {
-  const markers = new Map(game.beacons.map(marker => [marker.index, marker]));
-  cells.forEach(drawing => {
-    const { cell, index } = drawing;
-    const entry = game.board[index];
-    const marker = markers.get(index) ?? null;
-    cell.disabled = Boolean(entry) || Boolean(game.pending) || finished;
-    cell.dataset.legal = !inspect(game, index).error;
-    cell.dataset.last = index === game.last;
-    const position = String.fromCharCode(65 + index % SIZE) + (1 + Math.floor(index / SIZE));
-    let label = cell.dataset.legal === "true" ? "Dílek lze položit" : "Prázdné pole";
-    if (entry) {
-      label = describe(entry);
-      if (marker) label += ". Značka hráče " + (marker.player + 1) + ", " + terrain[marker.type];
-    }
-    cell.setAttribute("aria-label", position + ": " + label);
-    if (entry === drawing.entry && marker === drawing.marker) return;
-    drawing.entry = entry;
-    drawing.marker = marker;
-    cell.replaceChildren();
-    if (!entry) return;
-    const art = document.createElement("canvas");
-    art.width = art.height = 144;
-    art.setAttribute("aria-hidden", "true");
-    cell.append(art);
-    paint(art, entry);
-    if (!marker) return;
-    const badge = document.createElement("span");
-    badge.className = "marker";
-    badge.dataset.player = marker.player;
-    badge.textContent = marker.player + 1;
-    badge.setAttribute("aria-hidden", "true");
-    cell.append(badge);
-  });
-}
 function createScoreboard() {
   const players = element("players");
   players.replaceChildren();
@@ -156,7 +119,7 @@ function render(note = "") {
     element("finish").textContent = choices.length ? "Dokončit bez značky" : "Dokončit tah";
   }
 
-  renderMap(finished);
+  renderMap(game);
   element("history").hidden = !game.history.length;
   element("history-list").replaceChildren(...game.history.slice(0, 5).map(event => {
     const row = document.createElement("li");
@@ -205,11 +168,12 @@ element("skip").addEventListener("click", () => {
 element("restart").addEventListener("click", () => {
   dialog.returnValue = "";
   element("player-count").value = game.scores.length;
+  element("length").value = game.length;
   dialog.showModal();
 });
 dialog.addEventListener("close", () => {
   if (dialog.returnValue !== "restart") return;
-  game = createGame(Math.random, Number(element("player-count").value));
+  game = createGame(Math.random, Number(element("player-count").value), Number(element("length").value));
   scoreboard = createScoreboard();
   element("history").open = false;
   render("Nová partie zahájena.");

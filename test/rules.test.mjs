@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place,
-  reserve, rotateCurrent, skip, SIZE
+  reserve, rotateCurrent, skip
 } from "../web/rules.mjs";
 
+import { cell } from "../web/board.mjs";
+
 const tile = edges => ({ name: edges, edges: [...edges] });
-const cell = (x, y) => y * SIZE + x;
+
 const west = cell(2, 3);
 const middle = cell(3, 3);
 const east = cell(4, 3);
@@ -40,7 +42,7 @@ test("checks both touching edges and preserves the orientation on the board", ()
 
 function line(next, players = 2) {
   const game = createGame(() => 0.1, players);
-  game.board.fill(null);
+  game.board = Object.create(null);
   game.board[west] = { tile: tile("mcmm"), rotation: 0 };
   game.board[middle] = { tile: tile("mcmc"), rotation: 0 };
   game.deck = next.map(tile);
@@ -105,7 +107,7 @@ test("counts all tiles once when a new tile closes a four-tile loop", () => {
   const game = line(["cmmc", "mmmm"]);
   const north = cell(4, 2);
   const northwest = cell(3, 2);
-  game.board[west] = null;
+  delete game.board[west];
   game.board[north] = { tile: tile("mmcc"), rotation: 0 };
   game.board[northwest] = { tile: tile("mccm"), rotation: 0 };
   game.board[middle] = { tile: tile("ccmm"), rotation: 0 };
@@ -117,7 +119,7 @@ test("counts all tiles once when a new tile closes a four-tile loop", () => {
 
 test("allows discarding a tile only when all its orientations are impossible", () => {
   const game = line(["rrrr", "mmmm"], 4);
-  game.board.fill(null);
+  game.board = Object.create(null);
   game.board[middle] = { tile: tile("mmmm"), rotation: 0 };
   game.player = 3;
   assert.equal(hasMove(game), false);
