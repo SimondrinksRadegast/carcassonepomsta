@@ -14,6 +14,12 @@ Mapa roste na všechny strany. Na začátku jsou na ní čtyři dílky. V nabíd
 
 Mapu posuň tažením myši, dotykem nebo šipkami po zaměření mapy. Tlačítka − a + mění měřítko. **Celá mapa** zobrazí i volná sousední pole. V přehledu s velmi malými políčky první kliknutí na volné pole přiblíží detail. **Najít tah** postupně zaměří všechna platná místa pro aktuální otočení, Enter potvrdí výběr. **Poslední tah** vrátí pohled k naposledy položenému dílku.
 
+## Atlas dílků
+
+Každá sada obsahuje 24 různých dílků. Atlas nad mapou ukazuje jejich názvy, kresby, popisy a zbývající počty včetně právě nabízeného dílku. První je vždy Meandr, ostatní se zamíchají. Most vede cestu přes řeku. U mlýna, mola, věže nebo ve vesnici může cesta končit. Rozcestí poznáš podle rozcestníku, vesnici podle skupiny domů. Pole, lesy a skály mají na hranách stejný význam jako louka.
+
+Katalog je v `web/tiles.mjs`. Čtveřice znaků popisuje sever, východ, jih a západ (`m` louka, `r` řeka, `c` cesta). Kresba, otočení i kontrola sousedů čtou stejné hrany.
+
 ## Pravidla prototypu
 
 - Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Kresba i okraje se otáčejí společně o 90° tlačítky nebo klávesou R doprava a Shift + R doleva.

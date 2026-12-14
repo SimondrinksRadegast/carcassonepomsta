@@ -3,6 +3,7 @@ import {
 } from "./rules.mjs";
 import { paint } from "./landscape.mjs";
 
+import { showAtlas } from "./atlas.mjs";
 import { createMap } from "./map.mjs";
 
 const element = id => document.getElementById(id);
@@ -98,6 +99,7 @@ function render(note = "") {
     paint(preview, entry);
     preview.setAttribute("aria-label", describe(entry));
     element("tile-name").textContent = current.name;
+    element("tile-description").textContent = current.description;
     edgesOf(entry).forEach((edge, side) => {
       const label = element("edge-" + "nesw"[side]);
       label.textContent = terrain[edge];
@@ -156,7 +158,7 @@ element("beacon-r").addEventListener("click", () => next("r"));
 element("beacon-c").addEventListener("click", () => next("c"));
 
 document.addEventListener("keydown", event => {
-  if (event.key.toLowerCase() === "r" && !event.repeat && !dialog.open
+  if (event.key.toLowerCase() === "r" && !event.repeat && !document.querySelector("dialog[open]")
       && !event.ctrlKey && !event.metaKey && !event.altKey) rotate(event.shiftKey ? -1 : 1);
 });
 element("skip").addEventListener("click", () => {
@@ -165,6 +167,7 @@ element("skip").addEventListener("click", () => {
     (game.deck.length ? element("rotate") : element("restart")).focus();
   }
 });
+element("show-atlas").addEventListener("click", () => showAtlas(game));
 element("restart").addEventListener("click", () => {
   dialog.returnValue = "";
   element("player-count").value = game.scores.length;

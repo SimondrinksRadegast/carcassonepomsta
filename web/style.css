@@ -128,3 +128,11 @@ dialog::backdrop { background: #26392e70; }
   .tile-compass { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr); max-width: 220px; margin-inline: auto; }
   .cell .marker { width: 17px; height: 17px; right: 1px; bottom: 1px; font-size: .62rem; }
 }
+#tile-description { font-size: .82rem; color: var(--muted); margin: -4px 0 10px; }
+#atlas { width: min(94vw, 880px); max-width: none; padding-top: 0; }
+#atlas form { position: sticky; top: 0; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--line); }
+#atlas h2 { margin: 0; font: bold 1.5rem Georgia, serif; }
+#atlas-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 252px), 1fr)); gap: 16px; padding: 0; }
+#atlas-list li { display: flex; gap: 10px; align-items: center; font-size: .82rem; color: var(--muted); }
+#atlas-list strong { display: block; color: var(--ink); margin-bottom: 3px; }
+#atlas-list canvas { width: 76px; height: 76px; border-radius: 6px; }
