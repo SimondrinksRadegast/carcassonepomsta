@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f2e9">
-  <title>Pomezí · Expedice</title>
+  <title>Pomezí · Hra pro 2–4 hráče</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
@@ -20,7 +20,7 @@
   </header>
   <main class="frame">
     <section class="intro">
-      <h1>Expedice údolím</h1>
+      <h1 id="mode-title">Expedice údolím</h1>
       <div class="game-state">
         <span id="round"></span>
         <span id="target"></span>
@@ -48,7 +48,7 @@
           <li><i class="swatch river"></i>Řeka · 2 b.</li>
           <li><i class="swatch path"></i>Stezka · 2 b.</li>
           <li><i class="swatch meadow"></i>Louka · 1 b.</li>
-          <li><i class="marker legend-marker" aria-hidden="true">⚑</i>Značka expedice</li>
+          <li><i class="marker legend-marker" aria-hidden="true">⚑</i>Značka hráče</li>
         </ul>
       </section>
       <aside class="play" aria-label="Stav partie">
@@ -72,14 +72,18 @@
           <div id="expedition" hidden>
             <p id="expedition-note"></p>
             <div class="expedition-actions">
-              <button type="button" class="outline" id="beacon-r" hidden></button>
-              <button type="button" class="outline" id="beacon-c" hidden></button>
+              <div id="choices"></div>
               <button type="button" class="primary" id="finish">Dokončit bez značky</button>
             </div>
           </div>
           <p id="message" aria-live="polite"></p>
           <button type="button" class="primary" id="skip" hidden>Odložit dílek</button>
         </section>
+        <details class="history" id="claims" hidden>
+          <summary>Značky na mapě</summary>
+          <p>Výběrem zvýrazníš příslušná pole na mapě.</p>
+          <div id="claims-list"></div>
+        </details>
         <details class="history" id="history" hidden>
           <summary>Poslední tahy</summary>
           <ul id="history-list"></ul>
@@ -90,11 +94,25 @@
       <summary>Pravidla hry</summary>
       <ol>
         <li>Otoč dílek o 90° tlačítkem, klávesou R doprava nebo Shift + R doleva. Polož ho bokem k mapě. Mapa roste všemi směry. Posuň ji tažením nebo šipkami. Tlačítko Najít tah prochází dostupná místa pro aktuální otočení. Na každé společné hraně musí souhlasit krajina se sousedem.</li>
-        <li>Za každou přiloženou hranu dostaneš body podle legendy. Na právě položeném dílku můžeš označit jednu otevřenou řeku nebo stezku. Máš tři značky a v jedné síti smíš založit jen jednu vlastní expedici. Cizí značka ti v tom nebrání.</li>
-        <li>Stejné druhy tras se na jednom dílku spojují. Po připojení všech konců uzavřené sítě dostane každý její označený hráč dva body a jeden navíc za každé dva dílky. Značky se vrátí do zásoby.</li>
+        <li>Za každou přiloženou hranu dostaneš body podle legendy. Máš tři značky. Na nový dílek můžeš položit nejvýše jednu z nich. Po vyhodnocení uzavřené trasy nebo vesnice se značky vrátí do zásoby.</li>
         <li>Pokud dílek nesedí nikam ani po otočení, můžeš ho odložit a předat tah.</li>
-        <li>V nabídce Nová partie můžeš nastavit bodový cíl. Jakmile ho někdo dosáhne, dohraje se kolo. Po dobrání dílků nebo dohrání tohoto kola přidá každá otevřená síť svým označeným hráčům bod za každé tři dílky. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.</li>
+        <li>Hraje se do dobrání balíčku. V nabídce Nová partie můžeš nastavit bodový cíl. Jakmile ho někdo dosáhne, dohraje se kolo. Po započtení závěrečných bonusů vyhrává nejvyšší skóre. Při shodě si hráči vítězství rozdělí.</li>
       </ol>
+      <section id="expedition-rules">
+        <h3>Expedice údolím</h3>
+        <p>Na novém dílku můžeš označit otevřenou řeku nebo stezku bez své značky. Cizí značka ti v tom nebrání. Všechny hrany stejného druhu na jednom dílku se spojují. Vesnice jsou v tomto režimu součástí kresby.</p>
+        <p>Po připojení všech konců dostane každý označený hráč dva body a jeden navíc za každé dva dílky. Na konci přidá každá otevřená síť svým označeným hráčům bod za každé tři dílky.</p>
+      </section>
+      <section id="steward-rules" hidden>
+        <h3>Správci údolí</h3>
+        <ul>
+          <li>Vyber vesnici nebo neobsazenou trasu na právě položeném dílku. Lze označit i trasu, kterou tímto tahem uzavíráš. Cizí i vlastní značka kdekoli na trase další označení blokuje.</li>
+          <li>U rozcestníku a ve vesnici každé rameno stezky končí zvlášť. Vyber ho podle směru na mapě. Říční ramena se spojují. Na mostě řeka a cesta pokračují odděleně.</li>
+          <li>Uzavřená stezka má hodnotu jednoho bodu za dílek, uzavřená řeka dvou. Po spojení obsazených tras získá celý bonus hráč s nejvíce značkami. Při shodě ho získá každý z těchto hráčů.</li>
+          <li>Vesnice se všemi osmi sousedy včetně rohů přinese správci 9 bodů. I dílek soupeře může vesnici dokončit.</li>
+          <li>Na konci přidají otevřené trasy bod za dílek podle stejného pravidla převahy. Nedokončená vesnice přinese bod za sebe a za každého souseda.</li>
+        </ul>
+      </section>
     </details>
   </main>
   <dialog id="atlas" aria-labelledby="atlas-title">
@@ -117,6 +135,13 @@
     <form method="dialog">
       <h2>Začít novou partii?</h2>
       <p>Rozehraná partie se ukončí.</p>
+      <label class="setup">Herní režim
+        <select id="mode" aria-describedby="modes">
+          <option value="expeditions">Expedice údolím</option>
+          <option value="stewards">Správci údolí</option>
+        </select>
+      </label>
+      <p id="modes">V Expedicích můžete trasy sdílet. Ve Správcích soutěžíte o převahu na trasách a stavíte kolem vesnic.</p>
       <label class="setup">Počet hráčů
         <select id="player-count">
           <option value="2">2 hráči</option>

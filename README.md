@@ -26,15 +26,38 @@ V nabídce **Nová partie** nastav 2–4 hráče, jejich jména a případně bo
 
 Po dosažení cíle kterýmkoli hráčem se dohraje aktuální kolo, potom se přidají závěrečné bonusy. Vítězem se tak může stát i jiný hráč. Pokud dílky dojdou dřív, partie skončí jejich dobráním.
 
-## Pravidla prototypu
+## Společná pravidla
 
 - Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Kresba i okraje se otáčejí společně o 90° tlačítky nebo klávesou R doprava a Shift + R doleva.
 - Za napojení řeky nebo stezky získáš dva body. Za napojení louky získáš jeden bod.
+- Každý hráč má tři značky. Na nový dílek může umístit jednu. Po dokončení trasy nebo vesnice se značky vrátí majitelům. Rozbal **Značky na mapě** a vyber trasu nebo vesnici pro její zvýraznění.
+- Dílky, které nikam nepasují ani po otočení, jde odložit. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.
+
+## Expedice údolím (výchozí)
+
 - Po položení můžeš na právě položeném dílku označit jednu otevřenou řeku nebo stezku. Každý hráč má tři značky a v jedné síti smí založit jednu vlastní expedici. Na stejné síti mohou být značky více hráčů.
 - Všechny hrany stejného typu na jednom dílku patří do stejné sítě. Trasa vedoucí k prázdnému poli má otevřený konec. Po uzavření všech konců získá každý označený hráč dva body a jeden navíc za každé dva dílky v síti. Značky z uzavřené sítě se vrátí do zásoby.
 - Na konci hry přidají otevřené sítě svým označeným hráčům bod za každé tři dílky. Každý hráč získá bonus za danou síť jednou, i když se po spojení sítí ocitne v téže síti víc jeho značek.
-- Dílky, které nikam nepasují ani po otočení, jde odložit. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.
+
+## Správci údolí
+
+V **Nová partie → Režim** vyber **Správci údolí**. I tady získáváš body za okraje. Navíc můžeš spravovat vesnice a soupeřit o převahu na trasách.
+
+1. Po položení dílku můžeš obsadit jednu vesnici nebo neobsazenou trasu na tomto dílku. Značka kdekoli podél trasy blokuje další obsazení. Můžeš si vybrat i trasu, kterou právě uzavíráš.
+2. U rozcestníku a ve vesnici každá stezka končí. Vyber konkrétní směr podle polohy dílku na mapě. Pokud se dvě ramena propojí oklikou, tvoří jednu trasu a dílek se započítá jen jednou. Říční ramena se vždy spojují. Most vede stezku přes řeku samostatně.
+3. Po umístění značky nebo vynechání této možnosti se vyhodnotí všechny dokončené trasy a vesnice v okolí, i soupeřovy. Spojením tras se v jedné síti může sejít několik značek. Celý bonus získá hráč s převahou značek. Při shodě ho získá každý z hráčů s nejvyšším počtem.
+4. Za vesnici se počítá její vlastní dílek i každý obsazený soused včetně rohů. Dokončíš ji zaplněním všech osmi okolních polí.
+
+| Objekt | Při dokončení | Na konci, pokud zůstal otevřený |
+| --- | --- | --- |
+| Stezka | 1 bod za dílek | 1 bod za dílek |
+| Řeka | 2 body za dílek | 1 bod za dílek |
+| Vesnice | 9 bodů | 1 bod za vesnici a 1 za každého souseda |
+
+Příklad: dva hráči označí každý svou řeku. Po spojení a uzavření řeky o pěti dílcích získají oba po 10 bodech. Kdyby měl první na spojené řece dvě značky a druhý jedinou, dostane 10 bodů jen první. Všechny tři značky se vrátí.
+
+Inspirací pro obsazování tras, převahu a bodování okolí byla [pravidla Carcassonne od Z-Man Games](https://cdn.svc.asmodee.net/production-zman/uploads/2024/09/carcassonne_v3_rulesheet_en-1.pdf), zejména strany 2–6. Pomezí má vlastní krajinu, bodování hran, říční sítě, vesnice a délky partií.
 
 ## Testy
 
-Herní pravidla ověří příkaz `node --test`.
+Z kořene repozitáře spusť `node --test`. Testy zahrnují simulace celých partií v obou režimech, více hráčů, záporné souřadnice, rotace, smyčky, spojování tras, sousedství vesnic, bodový cíl a soulad historie s konečným skóre.

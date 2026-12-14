@@ -1,5 +1,5 @@
 import { bounds, coordinates, frontier } from "./board.mjs";
-import { inspect } from "./rules.mjs";
+import { edgesOf, inspect } from "./rules.mjs";
 import { badge } from "./players.mjs";
 import { paint } from "./landscape.mjs";
 
@@ -53,7 +53,7 @@ export function createMap(describe, onPlace) {
 
   document.getElementById("zoom-in").onclick = () => zoom(size + 16);
   document.getElementById("zoom-out").onclick = () => zoom(size - 16);
-  document.getElementById("fit").onclick = fit;
+  document.getElementById("fit").onclick = () => { highlight(null); fit(); };
   document.getElementById("last").onclick = () => zoom(Math.max(56, size), coordinates(game.last));
   document.getElementById("find").onclick = () => {
     const key = legal[step++ % legal.length];
@@ -105,10 +105,34 @@ export function createMap(describe, onPlace) {
     drawing.cell.append(art);
     paint(art, entry);
     if (!marker) return;
-    drawing.cell.append(badge(marker.player));
+    const token = badge(marker.player);
+    if (marker.side !== undefined) token.dataset.side = marker.side;
+    else if (marker.type !== "v" && entry.tile.edges.includes("r") && entry.tile.edges.includes("c")) {
+      token.dataset.side = edgesOf(entry).indexOf(marker.type);
+    }
+    if (marker.type === "v") token.dataset.village = true;
+    drawing.cell.append(token);
   }
 
-  return function renderMap(state) {
+  function highlight(network) {
+    for (const [key, { cell }] of drawings) {
+      cell.classList.toggle("highlight", Boolean(network?.cells.has(key)));
+    }
+  }
+
+  function locate(network) {
+    const box = bounds(network.cells);
+    const width = box.right - box.left + 3;
+    const height = box.bottom - box.top + 3;
+    const pixels = Math.floor(Math.min(96, view.clientWidth / width, view.clientHeight / height));
+    const middle = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+    zoom(pixels, pixels < 24 ? coordinates(network.origin) : middle);
+    highlight(network);
+    view.scrollIntoView({ block: "nearest" });
+  }
+
+  function renderMap(state) {
+    highlight(null);
     const reset = game !== state;
     const target = !reset && center();
     game = state;
@@ -133,11 +157,13 @@ export function createMap(describe, onPlace) {
       cell.dataset.last = key === game.last;
       const label = entry ? describe(entry, marker) : allowed ? "Dílek lze položit" : "Prázdné pole";
       cell.setAttribute("aria-label", key + ": " + label);
+      if (entry) cell.title = label;
       update(drawing, entry, marker);
     }
     document.getElementById("last").disabled = !game.last;
     document.getElementById("find").disabled = !legal.length;
     if (reset) fit();
     else layout(target);
-  };
+  }
+  return { renderMap, highlight, locate };
 }

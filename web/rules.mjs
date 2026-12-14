@@ -1,9 +1,16 @@
+import {
+  edgesOf, markedNetworks, markersOn, nearbyVillages, networksAtPlacement, owners, pointsFor
+} from "./features.mjs";
 import { start, bend, stream, pack } from "./tiles.mjs";
 import { cell, frontier, neighborAt, validCell } from "./board.mjs";
 
+export { edgesOf };
 export const LENGTHS = [24, 72, 144, 288];
 export const BEACONS = 3;
-export function createGame(random = Math.random, players = 2, length = 72, { names = [], goal = 0 } = {}) {
+
+export function createGame(random = Math.random, players = 2, length = 72, options = {}) {
+  const { names = [], goal = 0, mode = "expeditions" } = options;
+  if (!["expeditions", "stewards"].includes(mode)) throw new RangeError("Neznámý režim.");
   if (!Number.isInteger(players) || players < 2 || players > 4) throw new RangeError("Neplatný počet hráčů.");
   if (!Number.isInteger(goal) || goal < 0 || goal > 999) throw new RangeError("Neplatný bodový cíl.");
   if (!LENGTHS.includes(length)) throw new RangeError("Neplatná délka partie.");
@@ -21,14 +28,10 @@ export function createGame(random = Math.random, players = 2, length = 72, { nam
   deck.unshift(pack[0]);
   return {
     names: Array.from({ length: players }, (_, i) => names[i]?.trim() || "Hráč " + (i + 1)),
-    goal, goalReached: false,
+    mode, goal, goalReached: false,
     board, deck, length, rotation: 0, player: 0, scores: Array(players).fill(0),
     last: null, pending: null, beacons: [], history: []
   };
-}
-
-export function edgesOf({ tile, rotation }) {
-  return tile.edges.map((_, side) => tile.edges[(side - rotation + 4) % 4]);
 }
 
 export function rotateCurrent(game, direction) {
@@ -65,40 +68,23 @@ export function hasMove(game) {
   return false;
 }
 
-function networkAt(game, origin, type) {
-  const cells = new Set([origin]);
-  let openings = 0;
-  for (const index of cells) {
-    for (const [side, edge] of edgesOf(game.board[index]).entries()) {
-      if (edge !== type) continue;
-      const neighbor = neighborAt(index, side);
-      const entry = game.board[neighbor];
-      if (entry && edgesOf(entry)[(side + 2) % 4] === type) cells.add(neighbor);
-      else openings++;
-    }
-  }
-  return { type, cells, openings };
-}
-
-function markersOn(game, network) {
-  return game.beacons.filter(marker =>
-    marker.type === network.type && network.cells.has(marker.index));
-}
-
 export function reserve(game, player) {
   return BEACONS - game.beacons.filter(marker => marker.player === player).length;
 }
 
 export function expeditionChoices(game) {
   if (!game.pending || !reserve(game, game.player)) return [];
+  if (game.mode === "stewards") {
+    return game.pending.networks.filter(network => !markersOn(game, network).length);
+  }
   return game.pending.networks.filter(network => network.openings &&
     !markersOn(game, network).some(marker => marker.player === game.player));
 }
 
 function award(game, network, markers, final = false) {
-  const points = final ? Math.floor(network.cells.size / 3) : 2 + Math.floor(network.cells.size / 2);
+  const points = pointsFor(game, network, final);
   if (!points) return [];
-  return [...new Set(markers.map(marker => marker.player))].map(player => {
+  return owners(game, markers).map(player => {
     game.scores[player] += points;
     return { player, type: network.type, points };
   });
@@ -114,16 +100,7 @@ function advance(game) {
     game.player = next;
     return [];
   }
-  const bonuses = [];
-  const counted = new Set();
-  for (const marker of game.beacons) {
-    if (counted.has(marker)) continue;
-    const network = networkAt(game, marker.index, marker.type);
-    const markers = markersOn(game, network);
-    markers.forEach(item => counted.add(item));
-    bonuses.push(...award(game, network, markers, true));
-  }
-  return bonuses;
+  return markedNetworks(game).flatMap(({ network, markers }) => award(game, network, markers, true));
 }
 
 export function place(game, index) {
@@ -132,23 +109,27 @@ export function place(game, index) {
   const entry = { tile: game.deck[0], rotation: game.rotation };
   game.board[index] = entry;
   game.last = index;
-  const networks = ["r", "c"].filter(type => entry.tile.edges.includes(type))
-    .map(type => networkAt(game, index, type));
+  const networks = networksAtPlacement(game, index);
   game.pending = { index, score: result.score, networks };
   return result;
 }
 
-export function finishTurn(game, type = null) {
+export function finishTurn(game, choiceId = null) {
   const pending = game.pending;
   if (!pending) return { error: "Nejdřív polož dílek." };
-  if (type !== null && !expeditionChoices(game).some(network => network.type === type)) {
+  const choice = expeditionChoices(game).find(network => network.id === choiceId);
+  if (choiceId !== null && !choice) {
     return { error: "Sem značku umístit nemůžeš." };
   }
   const player = game.player;
-  if (type !== null) game.beacons.push({ index: pending.index, type, player });
+  if (choice) {
+    const marker = { index: pending.index, type: choice.type, player };
+    if (choice.side !== undefined) marker.side = choice.side;
+    game.beacons.push(marker);
+  }
   game.scores[player] += pending.score;
   const bonuses = [];
-  for (const network of pending.networks) {
+  for (const network of [...pending.networks, ...nearbyVillages(game, pending.index)]) {
     if (network.openings) continue;
     const markers = markersOn(game, network);
     bonuses.push(...award(game, network, markers));
