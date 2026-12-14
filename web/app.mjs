@@ -1,6 +1,7 @@
 import {
-  createGame, edgesOf, expeditionChoices, finishTurn, hasMove, inspect, place, reserve, rotateCurrent, skip
+  createGame, edgesOf, expeditionChoices, finishTurn, hasMove, place, rotateCurrent, skip
 } from "./rules.mjs";
+import { renderPlayers, setupNames, showScores } from "./players.mjs";
 import { paint } from "./landscape.mjs";
 
 import { showAtlas } from "./atlas.mjs";
@@ -26,7 +27,7 @@ function status(text, error = false) {
 }
 
 const renderMap = createMap((entry, marker) => {
-  const badge = marker ? ". Značka hráče " + (marker.player + 1) + ", " + terrain[marker.type] : "";
+  const badge = marker ? ". Značka: " + game.names[marker.player] + ", " + terrain[marker.type] : "";
   return describe(entry) + badge;
 }, index => {
   const result = place(game, index);
@@ -39,33 +40,15 @@ const renderMap = createMap((entry, marker) => {
   element(choices.length ? "beacon-" + choices[0].type : "finish").focus();
 });
 
-function createScoreboard() {
-  const players = element("players");
-  players.replaceChildren();
-  return game.scores.map((_, player) => {
-    const card = document.createElement("div");
-    const name = document.createElement("span");
-    const score = document.createElement("strong");
-    const supply = document.createElement("small");
-    card.className = "player";
-    card.dataset.player = player;
-    name.textContent = "Hráč " + (player + 1);
-    card.append(name, score, supply);
-    players.append(card);
-    return { card, score, supply };
-  });
-}
-let scoreboard = createScoreboard();
-
 function describeTurn(event) {
   const lines = [
-    "Hráč " + (event.player + 1) + (event.skipped ? " odložil dílek." : " · +" + event.score + " b.")
+    game.names[event.player] + (event.skipped ? " · odložení dílku." : " · +" + event.score + " b.")
   ];
   for (const bonus of event.bonuses) {
-    lines.push("Uzavření, " + terrain[bonus.type] + ": hráč " + (bonus.player + 1) + " +" + bonus.points + " b.");
+    lines.push("Uzavření, " + terrain[bonus.type] + ": " + game.names[bonus.player] + " +" + bonus.points + " b.");
   }
   for (const bonus of event.finalBonuses) {
-    lines.push("Na konci, " + terrain[bonus.type] + ": hráč " + (bonus.player + 1) + " +" + bonus.points + " b.");
+    lines.push("Na konci, " + terrain[bonus.type] + ": " + game.names[bonus.player] + " +" + bonus.points + " b.");
   }
   return lines.join(" ");
 }
@@ -75,11 +58,11 @@ function render(note = "") {
   const finished = !current;
   const pending = game.pending;
   const canSkip = !finished && !pending && !hasMove(game);
-  let title = "Na tahu: hráč " + (game.player + 1);
+  let title = "Na tahu: " + game.names[game.player];
   if (finished) {
     const best = Math.max(...game.scores);
-    const winners = game.scores.flatMap((score, player) => score === best ? [player + 1] : []);
-    title = winners.length === 1 ? "Vyhrál hráč " + winners[0] : "Remíza: hráči " + winners.join(", ");
+    const winners = game.scores.flatMap((score, player) => score === best ? [game.names[player]] : []);
+    title = winners.length === 1 ? "Vítězství: " + winners[0] : "Remíza: " + winners.join(", ");
   }
   element("turn").textContent = title;
   element("remaining").textContent = "Zbývá dílků: " + game.deck.length;
@@ -87,11 +70,7 @@ function render(note = "") {
   element("expedition").hidden = !pending;
   element("skip").hidden = !canSkip;
 
-  scoreboard.forEach(({card, score, supply}, player) => {
-    score.textContent = game.scores[player];
-    supply.textContent = "Značky: " + reserve(game, player);
-    card.dataset.active = !finished && player === game.player;
-  });
+  renderPlayers(game);
 
   if (current && !pending) {
     const entry = { tile: current, rotation: game.rotation };
@@ -129,7 +108,7 @@ function render(note = "") {
     return row;
   }));
 
-  const guidance = finished ? title + ". Balíček je dobraný."
+  const guidance = finished ? (game.goalReached ? "Bodový cíl splněn. Kolo skončilo." : "Balíček je dobraný.")
     : pending ? ""
     : canSkip ? "Dílek nikam nepasuje. Odlož ho a předej tah."
     : "Vyber označené pole nebo otoč dílek.";
@@ -148,7 +127,7 @@ function next(type = null) {
     return;
   }
   render(describeTurn(event));
-  (game.deck.length ? element("rotate") : element("restart")).focus();
+  (game.deck.length ? element("rotate") : element("show-scores")).focus();
 }
 
 element("rotate").addEventListener("click", () => rotate(1));
@@ -164,20 +143,25 @@ document.addEventListener("keydown", event => {
 element("skip").addEventListener("click", () => {
   if (skip(game)) {
     render(describeTurn(game.history[0]));
-    (game.deck.length ? element("rotate") : element("restart")).focus();
+    (game.deck.length ? element("rotate") : element("show-scores")).focus();
   }
 });
+element("show-scores").addEventListener("click", () => showScores(game));
 element("show-atlas").addEventListener("click", () => showAtlas(game));
 element("restart").addEventListener("click", () => {
   dialog.returnValue = "";
   element("player-count").value = game.scores.length;
   element("length").value = game.length;
+  element("goal").value = game.goal || "";
+  setupNames(game.names);
   dialog.showModal();
 });
 dialog.addEventListener("close", () => {
   if (dialog.returnValue !== "restart") return;
-  game = createGame(Math.random, Number(element("player-count").value), Number(element("length").value));
-  scoreboard = createScoreboard();
+  game = createGame(Math.random, Number(element("player-count").value), Number(element("length").value), {
+    names: Array.from(element("names").querySelectorAll("input"), input => input.value),
+    goal: Number(element("goal").value)
+  });
   element("history").open = false;
   render("Nová partie zahájena.");
 });
