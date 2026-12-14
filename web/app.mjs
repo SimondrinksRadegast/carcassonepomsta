@@ -1,9 +1,9 @@
 import {
   createGame, edgesOf, expeditionChoices, finishTurn, hasMove, place, rotateCurrent, skip
 } from "./rules.mjs";
+import { markedNetworks, owners, pointsFor } from "./features.mjs";
 import { renderPlayers, setupNames, showScores } from "./players.mjs";
 import { paint } from "./landscape.mjs";
-
 import { showAtlas } from "./atlas.mjs";
 import { createMap } from "./map.mjs";
 
@@ -11,12 +11,12 @@ const element = id => document.getElementById(id);
 
 const message = element("message");
 const dialog = element("restart-dialog");
-const terrain = { r: "řeka", c: "stezka", m: "louka" };
-const survey = { r: "Označit řeku", c: "Označit stezku" };
+const terrain = { r: "řeka", c: "stezka", m: "louka", v: "vesnice" };
+const survey = { r: "Označit řeku", c: "Označit stezku", v: "Spravovat vesnici" };
+const sides = ["sever", "východ", "jih", "západ"];
 let game = createGame();
 
 function describe(entry) {
-  const sides = ["sever", "východ", "jih", "západ"];
   return entry.tile.name + ". " + edgesOf(entry)
     .map((edge, index) => sides[index] + " – " + terrain[edge]).join(", ");
 }
@@ -26,18 +26,18 @@ function status(text, error = false) {
   message.dataset.error = error;
 }
 
-const renderMap = createMap((entry, marker) => {
+const { renderMap, highlight, locate } = createMap((entry, marker) => {
   const badge = marker ? ". Značka: " + game.names[marker.player] + ", " + terrain[marker.type] : "";
-  return describe(entry) + badge;
+  const arm = marker?.side !== undefined ? " – " + sides[marker.side] : "";
+  return describe(entry) + badge + arm;
 }, index => {
   const result = place(game, index);
   if (result.error) {
     status(result.error, true);
     return;
   }
-  const choices = expeditionChoices(game);
   render();
-  element(choices.length ? "beacon-" + choices[0].type : "finish").focus();
+  (element("choices").firstElementChild ?? element("finish")).focus();
 });
 
 function describeTurn(event) {
@@ -51,6 +51,67 @@ function describeTurn(event) {
     lines.push("Na konci, " + terrain[bonus.type] + ": " + game.names[bonus.player] + " +" + bonus.points + " b.");
   }
   return lines.join(" ");
+}
+
+function renderClaims() {
+  const groups = markedNetworks(game);
+  element("claims").hidden = !groups.length;
+  const buttons = groups.map(({ network, markers }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "outline";
+    const title = document.createElement("strong");
+    const arm = network.side === undefined ? "" : " · " + sides[network.side];
+    const label = { r: "Řeka", c: "Stezka", v: "Vesnice" }[network.type];
+    const detail = network.type === "v" ? network.cells.size + "/9" : "Dílků: " + network.cells.size;
+    title.textContent = label + arm + " · " + detail;
+    const leaders = owners(game, markers);
+    const names = leaders.map(i => game.names[i]).join(", ");
+    const control = markers.length > 1 && game.mode === "stewards"
+      ? (leaders.length === 1 ? "Převaha: " : "Shoda: ") + names
+      : names;
+    const status = document.createElement("small");
+    const open = network.type === "v" ? "Chybí polí" : "Volných konců";
+    status.textContent = game.deck.length
+      ? open + ": " + network.openings
+      : "Závěrečný bonus: " + pointsFor(game, network, true) + " b.";
+    button.append(title, control, status);
+    button.onclick = () => locate(network);
+    return button;
+  });
+  element("claims-list").replaceChildren(...buttons);
+}
+
+function renderChoices() {
+  const choices = expeditionChoices(game);
+  const buttons = choices.map(network => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "outline";
+    button.id = "beacon-" + network.id;
+    let title = survey[network.type];
+    if (network.side !== undefined) {
+      title = "Stezka · " + [...network.arms.get(network.origin)].map(side => sides[side]).join(" + ");
+    }
+    const detail = document.createElement("small");
+    if (network.type === "v" && network.openings) {
+      detail.textContent = "Obsazeno " + network.cells.size + " z 9 polí";
+    } else if (network.openings) {
+      detail.textContent = "Dílků: " + network.cells.size + " · volných konců: " + network.openings;
+    } else {
+      detail.textContent = "Uzavřeno · ihned +" + pointsFor(game, network) + " b.";
+    }
+    button.append(title, detail);
+    button.onfocus = button.onpointerenter = () => highlight(network);
+    button.onblur = button.onpointerleave = () => highlight(null);
+    button.onclick = () => next(network.id);
+    return button;
+  });
+  const hint = choices.length ? "Vyber, kam dáš značku, nebo dokonči tah bez ní."
+    : "Zde nejde umístit značku.";
+  element("expedition-note").textContent = "Za okraje +" + game.pending.score + " b. " + hint;
+  element("choices").replaceChildren(...buttons);
+  element("finish").textContent = choices.length ? "Dokončit bez značky" : "Dokončit tah";
 }
 
 function render(note = "") {
@@ -86,21 +147,13 @@ function render(note = "") {
     });
   }
 
-  if (pending) {
-    const choices = expeditionChoices(game);
-    element("expedition-note").textContent = choices.length
-      ? "Polož jednu značku nebo dokonči tah. Za okraje získáš " + pending.score + " b."
-      : "Za okraje získáš " + pending.score + " b. Tah můžeš dokončit.";
-    for (const type of ["r", "c"]) {
-      const button = element("beacon-" + type);
-      const option = choices.find(network => network.type === type);
-      button.hidden = !option;
-      if (option) button.textContent = survey[type] + " · polí v síti: " + option.cells.size;
-    }
-    element("finish").textContent = choices.length ? "Dokončit bez značky" : "Dokončit tah";
-  }
-
+  if (pending) renderChoices();
+  const stewards = game.mode === "stewards";
+  element("mode-title").textContent = stewards ? "Správci údolí" : "Expedice údolím";
+  element("expedition-rules").hidden = stewards;
+  element("steward-rules").hidden = !stewards;
   renderMap(game);
+  renderClaims();
   element("history").hidden = !game.history.length;
   element("history-list").replaceChildren(...game.history.slice(0, 5).map(event => {
     const row = document.createElement("li");
@@ -111,6 +164,7 @@ function render(note = "") {
   const guidance = finished ? (game.goalReached ? "Bodový cíl splněn. Kolo skončilo." : "Balíček je dobraný.")
     : pending ? ""
     : canSkip ? "Dílek nikam nepasuje. Odlož ho a předej tah."
+    : element("find").disabled ? "V tomto směru dílek nesedí. Otoč ho."
     : "Vyber označené pole nebo otoč dílek.";
   status([note, guidance].filter(Boolean).join(" "));
 }
@@ -120,8 +174,8 @@ function rotate(direction) {
   render("Dílek otočen o 90° " + (direction === 1 ? "doprava." : "doleva."));
 }
 
-function next(type = null) {
-  const event = finishTurn(game, type);
+function next(choiceId = null) {
+  const event = finishTurn(game, choiceId);
   if (event.error) {
     status(event.error, true);
     return;
@@ -133,8 +187,6 @@ function next(type = null) {
 element("rotate").addEventListener("click", () => rotate(1));
 element("rotate-left").addEventListener("click", () => rotate(-1));
 element("finish").addEventListener("click", () => next());
-element("beacon-r").addEventListener("click", () => next("r"));
-element("beacon-c").addEventListener("click", () => next("c"));
 
 document.addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "r" && !event.repeat && !document.querySelector("dialog[open]")
@@ -153,6 +205,7 @@ element("restart").addEventListener("click", () => {
   element("player-count").value = game.scores.length;
   element("length").value = game.length;
   element("goal").value = game.goal || "";
+  element("mode").value = game.mode;
   setupNames(game.names);
   dialog.showModal();
 });
@@ -160,9 +213,11 @@ dialog.addEventListener("close", () => {
   if (dialog.returnValue !== "restart") return;
   game = createGame(Math.random, Number(element("player-count").value), Number(element("length").value), {
     names: Array.from(element("names").querySelectorAll("input"), input => input.value),
+    mode: element("mode").value,
     goal: Number(element("goal").value)
   });
   element("history").open = false;
+  element("claims").open = false;
   render("Nová partie zahájena.");
 });
 render();

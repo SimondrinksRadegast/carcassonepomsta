@@ -176,3 +176,24 @@ dialog::backdrop { background: #26392e70; }
 #atlas-list li { display: flex; gap: 10px; align-items: center; font-size: .82rem; color: var(--muted); }
 #atlas-list strong { display: block; color: var(--ink); margin-bottom: 3px; }
 #atlas-list canvas { width: 76px; height: 76px; border-radius: 6px; }
+#modes { font-size: .85rem; margin: -6px 0 16px; color: var(--muted); }
+#choices { display: grid; gap: 6px; }
+#choices:empty { display: none; }
+#choices button { font-size: .9rem; }
+#choices small { display: block; font-weight: 500; color: var(--muted); }
+.cell.highlight::after { content: ""; position: absolute; inset: 0; border: 3px solid #ffe080; box-shadow: inset 0 0 0 1px #704f0b; }
+.cell .marker { z-index: 1; }
+.cell .marker[data-side], .cell .marker[data-village] { bottom: auto; right: auto; }
+.cell .marker[data-side="0"] { top: 1px; }
+.cell .marker[data-side="1"] { right: 1px; }
+.cell .marker[data-side="2"] { bottom: 1px; }
+.cell .marker[data-side="3"] { left: 1px; }
+#claims-list { display: grid; gap: 5px; }
+#claims p { margin: 6px 0; color: var(--muted); font-size: .82rem; }
+#claims-list button { font-size: .84rem; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+#claims-list strong, #claims-list small { display: block; }
+#claims-list small { color: var(--muted); }
+@media (min-width: 921px) {
+  .players:has(:nth-child(4)) .player { padding: 9px; gap: 7px; }
+  .players:has(:nth-child(4)) .player small { font-size: .72rem; }
+}
