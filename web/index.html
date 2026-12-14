@@ -27,7 +27,7 @@
     <div class="layout">
       <section class="map" aria-label="Herní deska">
         <div class="map-head">
-          <strong>Herní deska</strong>
+          <button class="outline" type="button" id="show-atlas">Atlas dílků</button>
           <span id="remaining"></span>
         </div>
         <div id="viewport" tabindex="0" role="region" aria-label="Posuvná mapa, posun šipkami nebo tažením">
@@ -61,6 +61,7 @@
               <span id="edge-s"></span>
             </div>
             <p id="tile-name"></p>
+            <p id="tile-description"></p>
             <div class="rotation-controls">
               <button type="button" class="outline" id="rotate-left" aria-label="Otočit dílek doleva" title="Doleva (Shift + R)"><span aria-hidden="true">↶</span></button>
               <button type="button" class="primary" id="rotate" aria-label="Otočit dílek doprava" title="Doprava (R)"><span aria-hidden="true">↷</span></button>
@@ -94,6 +95,14 @@
       </ol>
     </details>
   </main>
+  <dialog id="atlas" aria-labelledby="atlas-title">
+    <form method="dialog" class="map-head">
+      <h2 id="atlas-title">Atlas dílků</h2>
+      <button class="outline" autofocus>Zavřít</button>
+    </form>
+    <p>Počty ukazují, kolik dílků daného druhu ještě zbývá k položení.</p>
+    <ul id="atlas-list"></ul>
+  </dialog>
   <dialog id="restart-dialog">
     <form method="dialog">
       <h2>Začít novou partii?</h2>

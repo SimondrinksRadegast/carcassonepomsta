@@ -1,33 +1,22 @@
+import { start, bend, stream, pack } from "./tiles.mjs";
 import { cell, frontier, neighborAt, validCell } from "./board.mjs";
 
 export const LENGTHS = [24, 72, 144, 288];
 export const BEACONS = 3;
-const tiles = [
-  ["Meandr", "mrrm"], ["Stezka podél řeky", "cmrm"],
-  ["Horská stezka", "ccmm"], ["Podhůří", "mcmm"],
-  ["Říční údolí", "rmrm"], ["Pramen", "rmmm"],
-  ["Rozcestí", "ccmc"], ["Louka", "mmmm"],
-  ["Lesní cesta", "cmcm"], ["Jezírko u stezky", "mcmr"],
-  ["Břeh", "mmrr"], ["Háj u cesty", "mmcc"],
-  ["Ústí", "mrmm"], ["Vyhlídka", "mmcm"],
-  ["Říční ramena", "rrrm"], ["Brodiště", "rccr"]
-].map(([name, edges]) => ({ name, edges: [...edges] }));
-
 export function createGame(random = Math.random, players = 2, length = 72) {
   if (!LENGTHS.includes(length)) throw new RangeError("Neplatná délka partie.");
   const board = Object.create(null);
-  board[cell(3, 3)] = { tile: { name: "U soutoku", edges: [..."mcrc"] }, rotation: 0 };
-  board[cell(2, 3)] = { tile: tiles[2], rotation: 0 };
-  board[cell(4, 3)] = { tile: tiles[2], rotation: 3 };
-  board[cell(3, 4)] = { tile: tiles[4], rotation: 0 };
-  const pack = [...tiles, ...[2, 3, 5, 6, 8, 12, 13, 14].map(index => tiles[index])];
+  board[cell(3, 3)] = { tile: start, rotation: 0 };
+  board[cell(2, 3)] = { tile: bend, rotation: 0 };
+  board[cell(4, 3)] = { tile: bend, rotation: 3 };
+  board[cell(3, 4)] = { tile: stream, rotation: 0 };
   const deck = Array.from({ length: length / pack.length }, () => pack).flat();
   deck.shift(); // Keep one introductory bend aside until after shuffling.
   for (let index = deck.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
     [deck[index], deck[other]] = [deck[other], deck[index]];
   }
-  deck.unshift(tiles[0]);
+  deck.unshift(pack[0]);
   return {
     board, deck, length, rotation: 0, player: 0, scores: Array(players).fill(0),
     last: null, pending: null, beacons: [], history: []
