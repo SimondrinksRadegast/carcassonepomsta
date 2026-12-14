@@ -20,10 +20,14 @@
   </header>
   <main class="frame">
     <section class="intro">
-      <p class="eyebrow">Lokální hra pro 2–4 hráče</p>
       <h1>Expedice údolím</h1>
-      <p>Propojuj krajinu a označuj řeky a stezky, na kterých chceš získat bonus.</p>
+      <div class="game-state">
+        <span id="round"></span>
+        <span id="target"></span>
+        <button id="show-scores" type="button" class="outline">Přehled bodů</button>
+      </div>
     </section>
+    <section class="players" id="players" aria-label="Hráči"></section>
     <div class="layout">
       <section class="map" aria-label="Herní deska">
         <div class="map-head">
@@ -48,8 +52,6 @@
         </ul>
       </section>
       <aside class="play" aria-label="Stav partie">
-        <h2>Hráči</h2>
-        <div class="players" id="players"></div>
         <section class="drawer" aria-labelledby="turn">
           <h2 id="turn"></h2>
           <div id="tile-details">
@@ -91,7 +93,7 @@
         <li>Za každou přiloženou hranu dostaneš body podle legendy. Na právě položeném dílku můžeš označit jednu otevřenou řeku nebo stezku. Máš tři značky a v jedné síti smíš založit jen jednu vlastní expedici. Cizí značka ti v tom nebrání.</li>
         <li>Stejné druhy tras se na jednom dílku spojují. Po připojení všech konců uzavřené sítě dostane každý její označený hráč dva body a jeden navíc za každé dva dílky. Značky se vrátí do zásoby.</li>
         <li>Pokud dílek nesedí nikam ani po otočení, můžeš ho odložit a předat tah.</li>
-        <li>Po dobrání dílků přidá každá otevřená síť svým označeným hráčům bod za každé tři dílky. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.</li>
+        <li>V nabídce Nová partie můžeš nastavit bodový cíl. Jakmile ho někdo dosáhne, dohraje se kolo. Po dobrání dílků nebo dohrání tohoto kola přidá každá otevřená síť svým označeným hráčům bod za každé tři dílky. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.</li>
       </ol>
     </details>
   </main>
@@ -102,6 +104,14 @@
     </form>
     <p>Počty ukazují, kolik dílků daného druhu ještě zbývá k položení.</p>
     <ul id="atlas-list"></ul>
+  </dialog>
+  <dialog id="scores-dialog" aria-labelledby="scores-title">
+    <form method="dialog" class="map-head">
+      <h2 id="scores-title">Průběžné pořadí</h2>
+      <button class="outline" autofocus>Zavřít</button>
+    </form>
+    <ol id="ranking"></ol>
+    <p id="score-note"></p>
   </dialog>
   <dialog id="restart-dialog">
     <form method="dialog">
@@ -114,13 +124,17 @@
           <option value="4">4 hráči</option>
         </select>
       </label>
+      <div id="names"></div>
       <label class="setup">Počet dílků
         <select id="length">
           <option>24</option><option selected>72</option><option>144</option><option>288</option>
         </select>
       </label>
+      <label class="setup">Bodový cíl
+        <input id="goal" type="number" min="1" max="999" step="1" placeholder="Bez cíle">
+      </label>
       <div class="dialog-actions">
-        <button class="outline" value="cancel" autofocus>Pokračovat ve hře</button>
+        <button class="outline" value="cancel" formnovalidate autofocus>Pokračovat ve hře</button>
         <button class="primary" value="restart">Začít znovu</button>
       </div>
     </form>

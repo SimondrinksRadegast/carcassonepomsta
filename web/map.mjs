@@ -1,5 +1,6 @@
 import { bounds, coordinates, frontier } from "./board.mjs";
 import { inspect } from "./rules.mjs";
+import { badge } from "./players.mjs";
 import { paint } from "./landscape.mjs";
 
 export function createMap(describe, onPlace) {
@@ -12,8 +13,8 @@ export function createMap(describe, onPlace) {
 
   function center() {
     return [
-      area.left + (view.scrollLeft + view.clientWidth / 2) / size - .5,
-      area.top + (view.scrollTop + view.clientHeight / 2) / size - .5
+      area.left + (view.scrollLeft + Math.min(board.offsetWidth, view.clientWidth) / 2) / size - .5,
+      area.top + (view.scrollTop + Math.min(board.offsetHeight, view.clientHeight) / 2) / size - .5
     ];
   }
 
@@ -104,12 +105,7 @@ export function createMap(describe, onPlace) {
     drawing.cell.append(art);
     paint(art, entry);
     if (!marker) return;
-    const badge = document.createElement("span");
-    badge.className = "marker";
-    badge.dataset.player = marker.player;
-    badge.textContent = marker.player + 1;
-    badge.setAttribute("aria-hidden", "true");
-    drawing.cell.append(badge);
+    drawing.cell.append(badge(marker.player));
   }
 
   return function renderMap(state) {

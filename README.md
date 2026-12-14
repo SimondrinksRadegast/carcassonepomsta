@@ -20,13 +20,19 @@ Každá sada obsahuje 24 různých dílků. Atlas nad mapou ukazuje jejich názv
 
 Katalog je v `web/tiles.mjs`. Čtveřice znaků popisuje sever, východ, jih a západ (`m` louka, `r` řeka, `c` cesta). Kresba, otočení i kontrola sousedů čtou stejné hrany.
 
+## Hráči a body
+
+V nabídce **Nová partie** nastav 2–4 hráče, jejich jména a případně bodový cíl (1–999). Prázdné pole znamená hru do dobrání balíčku. Jméno, barevný symbol, body a počet volných značek najdeš nad mapou. Stejný symbol uvidíš na mapě. **Přehled bodů** ukáže pořadí a rozpis na okraje, uzavření a závěrečné bonusy.
+
+Po dosažení cíle kterýmkoli hráčem se dohraje aktuální kolo, potom se přidají závěrečné bonusy. Vítězem se tak může stát i jiný hráč. Pokud dílky dojdou dřív, partie skončí jejich dobráním.
+
 ## Pravidla prototypu
 
 - Dílky pokládej vedle mapy tak, aby každý společný okraj odpovídal sousedovi. Kresba i okraje se otáčejí společně o 90° tlačítky nebo klávesou R doprava a Shift + R doleva.
 - Za napojení řeky nebo stezky získáš dva body. Za napojení louky získáš jeden bod.
 - Po položení můžeš na právě položeném dílku označit jednu otevřenou řeku nebo stezku. Každý hráč má tři značky a v jedné síti smí založit jednu vlastní expedici. Na stejné síti mohou být značky více hráčů.
 - Všechny hrany stejného typu na jednom dílku patří do stejné sítě. Trasa vedoucí k prázdnému poli má otevřený konec. Po uzavření všech konců získá každý označený hráč dva body a jeden navíc za každé dva dílky v síti. Značky z uzavřené sítě se vrátí do zásoby.
-- Po dobrání balíčku přidají otevřené sítě svým označeným hráčům bod za každé tři dílky. Každý hráč získá bonus za danou síť jednou, i když se po spojení sítí ocitne v téže síti víc jeho značek.
+- Na konci hry přidají otevřené sítě svým označeným hráčům bod za každé tři dílky. Každý hráč získá bonus za danou síť jednou, i když se po spojení sítí ocitne v téže síti víc jeho značek.
 - Dílky, které nikam nepasují ani po otočení, jde odložit. Vyhrává nejvyšší skóre. Při shodě na prvním místě si hráči vítězství rozdělí.
 
 ## Testy

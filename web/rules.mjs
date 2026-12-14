@@ -3,7 +3,9 @@ import { cell, frontier, neighborAt, validCell } from "./board.mjs";
 
 export const LENGTHS = [24, 72, 144, 288];
 export const BEACONS = 3;
-export function createGame(random = Math.random, players = 2, length = 72) {
+export function createGame(random = Math.random, players = 2, length = 72, { names = [], goal = 0 } = {}) {
+  if (!Number.isInteger(players) || players < 2 || players > 4) throw new RangeError("Neplatný počet hráčů.");
+  if (!Number.isInteger(goal) || goal < 0 || goal > 999) throw new RangeError("Neplatný bodový cíl.");
   if (!LENGTHS.includes(length)) throw new RangeError("Neplatná délka partie.");
   const board = Object.create(null);
   board[cell(3, 3)] = { tile: start, rotation: 0 };
@@ -18,6 +20,8 @@ export function createGame(random = Math.random, players = 2, length = 72) {
   }
   deck.unshift(pack[0]);
   return {
+    names: Array.from({ length: players }, (_, i) => names[i]?.trim() || "Hráč " + (i + 1)),
+    goal, goalReached: false,
     board, deck, length, rotation: 0, player: 0, scores: Array(players).fill(0),
     last: null, pending: null, beacons: [], history: []
   };
@@ -103,8 +107,11 @@ function award(game, network, markers, final = false) {
 function advance(game) {
   game.deck.shift();
   game.rotation = 0;
+  const next = (game.player + 1) % game.scores.length;
+  if (game.goal && game.scores.some(score => score >= game.goal)) game.goalReached = true;
+  if (game.goalReached && next === 0) game.deck.length = 0;
   if (game.deck.length) {
-    game.player = (game.player + 1) % game.scores.length;
+    game.player = next;
     return [];
   }
   const bonuses = [];
