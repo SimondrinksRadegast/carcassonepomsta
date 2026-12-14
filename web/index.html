@@ -30,7 +30,16 @@
           <strong>Herní deska</strong>
           <span id="remaining"></span>
         </div>
-        <div id="board" class="board"></div>
+        <div id="viewport" tabindex="0" role="region" aria-label="Posuvná mapa, posun šipkami nebo tažením">
+          <div id="board" class="board"></div>
+        </div>
+        <div class="map-tools" role="group" aria-label="Ovládání mapy">
+          <button class="outline" id="zoom-out" aria-label="Oddálit">−</button>
+          <button class="outline" id="zoom-in" aria-label="Přiblížit">+</button>
+          <button class="outline" id="fit">Celá mapa</button>
+          <button class="outline" id="last">Poslední tah</button>
+          <button class="outline" id="find">Najít tah</button>
+        </div>
         <ul class="legend" aria-label="Bodování za navazující okraj">
           <li><i class="swatch river"></i>Řeka · 2 b.</li>
           <li><i class="swatch path"></i>Stezka · 2 b.</li>
@@ -77,7 +86,7 @@
     <details class="rules">
       <summary>Pravidla hry</summary>
       <ol>
-        <li>Otoč dílek o 90° tlačítkem, klávesou R doprava nebo Shift + R doleva. Polož ho bokem k mapě. Na každé společné hraně musí souhlasit krajina se sousedem.</li>
+        <li>Otoč dílek o 90° tlačítkem, klávesou R doprava nebo Shift + R doleva. Polož ho bokem k mapě. Mapa roste všemi směry. Posuň ji tažením nebo šipkami. Tlačítko Najít tah prochází dostupná místa pro aktuální otočení. Na každé společné hraně musí souhlasit krajina se sousedem.</li>
         <li>Za každou přiloženou hranu dostaneš body podle legendy. Na právě položeném dílku můžeš označit jednu otevřenou řeku nebo stezku. Máš tři značky a v jedné síti smíš založit jen jednu vlastní expedici. Cizí značka ti v tom nebrání.</li>
         <li>Stejné druhy tras se na jednom dílku spojují. Po připojení všech konců uzavřené sítě dostane každý její označený hráč dva body a jeden navíc za každé dva dílky. Značky se vrátí do zásoby.</li>
         <li>Pokud dílek nesedí nikam ani po otočení, můžeš ho odložit a předat tah.</li>
@@ -94,6 +103,11 @@
           <option value="2">2 hráči</option>
           <option value="3">3 hráči</option>
           <option value="4">4 hráči</option>
+        </select>
+      </label>
+      <label class="setup">Počet dílků
+        <select id="length">
+          <option>24</option><option selected>72</option><option>144</option><option>288</option>
         </select>
       </label>
       <div class="dialog-actions">
